@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 type Mode = 'fast' | 'complex';
 
@@ -22,7 +22,7 @@ const TextTools: React.FC = () => {
 
     try {
       const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
-      const model = mode === 'fast' ? 'gemini-2.5-flash-lite' : 'gemini-2.5-pro';
+      const model = mode === 'fast' ? 'gemini-flash-lite-latest' : 'gemini-2.5-pro';
       const config = mode === 'complex' ? { thinkingConfig: { thinkingBudget: 32768 } } : {};
 
       const response = await ai.models.generateContent({
@@ -49,7 +49,7 @@ const TextTools: React.FC = () => {
           <button onClick={() => setMode('complex')} className={`flex-1 py-2 rounded-md transition ${mode === 'complex' ? 'bg-purple-600' : ''}`}>Complex & In-Depth</button>
         </div>
         <p className="text-sm text-gray-400 mt-2">
-            {mode === 'fast' ? 'Uses Gemini 2.5 Flash Lite for quick tasks.' : 'Uses Gemini 2.5 Pro with Thinking Mode for complex reasoning.'}
+            {mode === 'fast' ? 'Uses Gemini Flash Lite for quick tasks.' : 'Uses Gemini 2.5 Pro with Thinking Mode for complex reasoning.'}
         </p>
       </div>
 

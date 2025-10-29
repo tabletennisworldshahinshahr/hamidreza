@@ -1,10 +1,10 @@
 
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import { useGeolocation } from '../hooks/useGeolocation';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
-import { GroundingChunk } from '../types';
+import { useGeolocation } from '../hooks/useGeolocation.ts';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
+import { GroundingChunk } from '../types.ts';
 
 const MapsExplorer: React.FC = () => {
   const { location, error: geoError, loading: geoLoading } = useGeolocation();

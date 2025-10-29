@@ -1,8 +1,8 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { GoogleGenAI, LiveSession, LiveServerMessage, Modality, Blob as GenAIBlob } from '@google/genai';
-import { encode, decode, decodeAudioData } from '../utils/audioUtils';
-import FeatureCard from './FeatureCard';
+import { encode, decode, decodeAudioData } from '../utils/audioUtils.ts';
+import FeatureCard from './FeatureCard.tsx';
 
 type Status = 'IDLE' | 'LISTENING' | 'CONNECTING' | 'ERROR';
 

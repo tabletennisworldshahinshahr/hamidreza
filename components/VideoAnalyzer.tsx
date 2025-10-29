@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import FeatureCard from './FeatureCard';
+import FeatureCard from './FeatureCard.tsx';
 
 const VideoAnalyzer: React.FC = () => {
     const [videoFile, setVideoFile] = useState<File | null>(null);

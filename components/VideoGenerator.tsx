@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import { fileToBase64 } from '../utils/audioUtils';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import { fileToBase64 } from '../utils/audioUtils.ts';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 type AspectRatio = '16:9' | '9:16';
 type LoadingState = {

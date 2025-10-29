@@ -1,9 +1,9 @@
 
 import React, { useState, useRef } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import { fileToBase64 } from '../utils/audioUtils';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import { fileToBase64 } from '../utils/audioUtils.ts';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 const AudioTranscriber: React.FC = () => {
     const [isRecording, setIsRecording] = useState(false);

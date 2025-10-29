@@ -1,9 +1,9 @@
 
 import React, { useState, useRef } from 'react';
 import { GoogleGenAI, Modality } from '@google/genai';
-import { decode, decodeAudioData } from '../utils/audioUtils';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import { decode, decodeAudioData } from '../utils/audioUtils.ts';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 const TtsPlayer: React.FC = () => {
     const [text, setText] = useState('Hello, welcome to the Creative AI Suite!');

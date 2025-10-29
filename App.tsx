@@ -1,17 +1,17 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { FEATURES, Feature } from './constants';
-import Chat from './components/Chat';
-import ImageGenerator from './components/ImageGenerator';
-import ImageEditor from './components/ImageEditor';
-import VideoGenerator from './components/VideoGenerator';
-import LiveChat from './components/LiveChat';
-import MapsExplorer from './components/MapsExplorer';
-import TextTools from './components/TextTools';
-import ImageAnalyzer from './components/ImageAnalyzer';
-import VideoAnalyzer from './components/VideoAnalyzer';
-import AudioTranscriber from './components/AudioTranscriber';
-import TtsPlayer from './components/TtsPlayer';
+import { FEATURES, Feature } from './constants.tsx';
+import Chat from './components/Chat.tsx';
+import ImageGenerator from './components/ImageGenerator.tsx';
+import ImageEditor from './components/ImageEditor.tsx';
+import VideoGenerator from './components/VideoGenerator.tsx';
+import LiveChat from './components/LiveChat.tsx';
+import MapsExplorer from './components/MapsExplorer.tsx';
+import TextTools from './components/TextTools.tsx';
+import ImageAnalyzer from './components/ImageAnalyzer.tsx';
+import VideoAnalyzer from './components/VideoAnalyzer.tsx';
+import AudioTranscriber from './components/AudioTranscriber.tsx';
+import TtsPlayer from './components/TtsPlayer.tsx';
 
 const App: React.FC = () => {
   const [activeFeature, setActiveFeature] = useState<Feature>(Feature.Chat);
@@ -88,8 +88,15 @@ const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="fixed bottom-4 right-4 text-white bg-black bg-opacity-50 px-4 py-2 rounded-full">
-        @mrcreative.co
+      <footer className="fixed bottom-4 right-4 text-white">
+        <a 
+          href="https://T.me/IAMHamidrreza" 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          className="text-sm bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600 hover:from-pink-600 hover:to-purple-400 transition-all duration-300"
+        >
+          Exclusive HMZ made
+        </a>
       </footer>
     </div>
   );

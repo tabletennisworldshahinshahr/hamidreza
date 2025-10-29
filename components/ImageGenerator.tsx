@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 

@@ -1,9 +1,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI, Chat } from '@google/genai';
-import { ChatMessage } from '../types';
-import FeatureCard from './FeatureCard';
-import Spinner from './Spinner';
+import { ChatMessage } from '../types.ts';
+import FeatureCard from './FeatureCard.tsx';
+import Spinner from './Spinner.tsx';
 
 const ChatComponent: React.FC = () => {
   const [chat, setChat] = useState<Chat | null>(null);
@@ -60,17 +60,10 @@ const ChatComponent: React.FC = () => {
         {messages.map((msg, index) => (
           <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-lg p-3 rounded-2xl ${msg.role === 'user' ? 'bg-purple-600' : 'bg-gray-700'}`}>
-              <p className="text-white whitespace-pre-wrap">{msg.text}</p>
+              {msg.role === 'model' && msg.text === '' && loading ? <Spinner /> : <p className="text-white whitespace-pre-wrap">{msg.text}</p>}
             </div>
           </div>
         ))}
-        {loading && messages[messages.length - 1].role === 'user' && (
-            <div className="flex justify-start">
-                <div className="max-w-lg p-3 rounded-2xl bg-gray-700">
-                    <Spinner />
-                </div>
-            </div>
-        )}
         <div ref={messagesEndRef} />
       </div>
       <div className="flex items-center mt-auto">
