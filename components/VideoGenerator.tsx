@@ -1,9 +1,9 @@
-
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 type AspectRatio = '16:9' | '9:16';
 type LoadingState = {
@@ -12,7 +12,7 @@ type LoadingState = {
 }
 
 const VideoGenerator: React.FC = () => {
-  const [hasApiKey, setHasApiKey] = useState(false);
+  const { apiKey } = useApiKey();
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState('');
@@ -20,26 +20,6 @@ const VideoGenerator: React.FC = () => {
   const [videoUrl, setVideoUrl] = useState('');
   const [loading, setLoading] = useState<LoadingState>({active: false, message: ''});
   const [error, setError] = useState('');
-
-  const checkApiKey = useCallback(async () => {
-    // @ts-ignore
-    if (window.aistudio && await window.aistudio.hasSelectedApiKey()) {
-      setHasApiKey(true);
-    } else {
-      setHasApiKey(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    checkApiKey();
-  }, [checkApiKey]);
-
-  const selectApiKey = async () => {
-    // @ts-ignore
-    await window.aistudio.openSelectKey();
-    // Assume success to avoid race condition
-    setHasApiKey(true);
-  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -55,12 +35,16 @@ const VideoGenerator: React.FC = () => {
         setError("Please provide a prompt and/or an image.");
         return;
     }
+    if (!apiKey) {
+        setError('API Key is not set. Please reset and enter your API key.');
+        return;
+    }
     setLoading({active: true, message: 'Initializing video generation...'});
     setError('');
     setVideoUrl('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey });
 
       const imagePayload = image ? {
           imageBytes: await fileToBase64(image),
@@ -90,7 +74,7 @@ const VideoGenerator: React.FC = () => {
       
       const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
       if (downloadLink) {
-        const response = await fetch(`${downloadLink}&key=${process.env.API_KEY}`);
+        const response = await fetch(`${downloadLink}&key=${apiKey}`);
         const blob = await response.blob();
         setVideoUrl(URL.createObjectURL(blob));
       } else {
@@ -98,30 +82,11 @@ const VideoGenerator: React.FC = () => {
       }
     } catch (err: any) {
       console.error('Error generating video:', err);
-      let errorMessage = 'Failed to generate video. Please try again.';
-      if (err.message?.includes("Requested entity was not found")) {
-        errorMessage = "Your API Key is invalid. Please select a new one.";
-        setHasApiKey(false);
-      }
-      setError(errorMessage);
+      setError('Failed to generate video. Please check your API key and try again.');
     } finally {
       setLoading({active: false, message: ''});
     }
   };
-  
-  if (!hasApiKey) {
-    return (
-        <FeatureCard title="Video Generation">
-            <div className="flex flex-col items-center justify-center h-full text-center">
-                <p className="mb-4 text-lg">You need to select an API key to use Veo video generation.</p>
-                <p className="mb-6 text-sm text-gray-400">This feature requires billing to be enabled. <a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank" rel="noopener noreferrer" className="text-purple-400 underline">Learn more</a>.</p>
-                <button onClick={selectApiKey} className="px-6 py-3 bg-purple-600 font-semibold rounded-lg hover:bg-purple-700 transition">
-                    Select API Key
-                </button>
-            </div>
-        </FeatureCard>
-    )
-  }
 
   return (
     <FeatureCard title="Video Generation">
@@ -144,6 +109,7 @@ const VideoGenerator: React.FC = () => {
       </div>
 
       <div className="mt-6 flex-1 flex items-center justify-center bg-gray-900 rounded-lg p-4 min-h-[300px]">
+        {loading.active && !videoUrl && <div className="text-center"><Spinner /><p className="mt-2 text-gray-300">{loading.message}</p></div>}
         {error && <p className="text-red-400">{error}</p>}
         {videoUrl && <video src={videoUrl} controls autoPlay loop className="max-w-full max-h-full rounded-md" />}
         {!videoUrl && !error && !loading.active && <p className="text-gray-400">Your generated video will appear here.</p>}

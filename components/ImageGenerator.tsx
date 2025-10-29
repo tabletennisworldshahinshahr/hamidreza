@@ -1,8 +1,8 @@
-
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 
@@ -12,17 +12,22 @@ const ImageGenerator: React.FC = () => {
   const [imageUrl, setImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { apiKey } = useApiKey();
 
   const aspectRatios: AspectRatio[] = ["1:1", "16:9", "9:16", "4:3", "3:4"];
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
+    if (!apiKey) {
+      setError('API Key is not set. Please reset and enter your API key.');
+      return;
+    }
     setLoading(true);
     setError('');
     setImageUrl('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey });
       const response = await ai.models.generateImages({
         model: 'imagen-4.0-generate-001',
         prompt,
@@ -36,7 +41,7 @@ const ImageGenerator: React.FC = () => {
       setImageUrl(`data:image/jpeg;base64,${base64ImageBytes}`);
     } catch (err) {
       console.error('Error generating image:', err);
-      setError('Failed to generate image. Please try again.');
+      setError('Failed to generate image. Please check your API key and try again.');
     } finally {
       setLoading(false);
     }
@@ -72,9 +77,10 @@ const ImageGenerator: React.FC = () => {
       </div>
 
       <div className="mt-6 flex-1 flex items-center justify-center bg-gray-900 rounded-lg p-4 min-h-[300px]">
+        {loading && <Spinner />}
         {error && <p className="text-red-400">{error}</p>}
-        {imageUrl && <img src={imageUrl} alt="Generated" className="max-w-full max-h-full object-contain rounded-md" />}
-        {!imageUrl && !error && <p className="text-gray-400">Your generated image will appear here.</p>}
+        {imageUrl && !loading && <img src={imageUrl} alt="Generated" className="max-w-full max-h-full object-contain rounded-md" />}
+        {!imageUrl && !error && !loading && <p className="text-gray-400">Your generated image will appear here.</p>}
       </div>
     </FeatureCard>
   );

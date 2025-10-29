@@ -1,9 +1,9 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { GoogleGenAI, Chat } from '@google/genai';
 import { ChatMessage } from '../types.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 const ChatComponent: React.FC = () => {
   const [chat, setChat] = useState<Chat | null>(null);
@@ -11,15 +11,17 @@ const ChatComponent: React.FC = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { apiKey } = useApiKey();
 
   useEffect(() => {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+    if (!apiKey) return;
+    const ai = new GoogleGenAI({ apiKey });
     const newChat = ai.chats.create({
       model: 'gemini-2.5-flash',
     });
     setChat(newChat);
     setMessages([{ role: 'model', text: 'Hello! How can I help you today?' }]);
-  }, []);
+  }, [apiKey]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -48,7 +50,7 @@ const ChatComponent: React.FC = () => {
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      setMessages(prev => [...prev, { role: 'model', text: 'Sorry, I encountered an error.' }]);
+      setMessages(prev => [...prev, { role: 'model', text: 'Sorry, I encountered an error. Please check your API key and try again.' }]);
     } finally {
       setLoading(false);
     }

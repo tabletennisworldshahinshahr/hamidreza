@@ -1,8 +1,8 @@
-
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 type Mode = 'fast' | 'complex';
 
@@ -12,16 +12,21 @@ const TextTools: React.FC = () => {
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { apiKey } = useApiKey();
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
+    if (!apiKey) {
+      setError('API Key is not set. Please reset and enter your API key.');
+      return;
+    }
 
     setLoading(true);
     setError('');
     setResult('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey });
       const model = mode === 'fast' ? 'gemini-flash-lite-latest' : 'gemini-2.5-pro';
       const config = mode === 'complex' ? { thinkingConfig: { thinkingBudget: 32768 } } : {};
 
@@ -34,7 +39,7 @@ const TextTools: React.FC = () => {
 
     } catch (err) {
       console.error('Error generating text:', err);
-      setError('An error occurred. Please try again.');
+      setError('An error occurred. Please check your API key and try again.');
     } finally {
       setLoading(false);
     }

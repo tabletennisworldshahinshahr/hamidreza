@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { FEATURES, Feature } from './constants.tsx';
 import Chat from './components/Chat.tsx';
@@ -12,9 +11,14 @@ import ImageAnalyzer from './components/ImageAnalyzer.tsx';
 import VideoAnalyzer from './components/VideoAnalyzer.tsx';
 import AudioTranscriber from './components/AudioTranscriber.tsx';
 import TtsPlayer from './components/TtsPlayer.tsx';
+import { useApiKey } from './context/ApiKeyContext.tsx';
+import ApiKeyModal from './components/ApiKeyModal.tsx';
+
+const LogOutIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>;
 
 const App: React.FC = () => {
   const [activeFeature, setActiveFeature] = useState<Feature>(Feature.Chat);
+  const { isApiKeySet, setApiKey } = useApiKey();
 
   const renderFeature = useCallback(() => {
     switch (activeFeature) {
@@ -45,27 +49,42 @@ const App: React.FC = () => {
     }
   }, [activeFeature]);
 
+  if (!isApiKeySet) {
+    return <ApiKeyModal />;
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900 flex flex-col md:flex-row">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-gray-900 bg-opacity-50 p-4 shrink-0">
-        <h1 className="text-2xl font-bold text-white mb-8 text-center">Creative AI Suite</h1>
-        <nav className="flex flex-row md:flex-col flex-wrap justify-center gap-2">
-          {FEATURES.map(({ key, name, icon }) => (
-            <button
-              key={key}
-              onClick={() => setActiveFeature(key)}
-              className={`flex items-center w-full px-4 py-3 rounded-lg transition-all duration-200 ${
-                activeFeature === key
-                  ? 'bg-purple-600 text-white shadow-lg'
-                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-              }`}
+      <aside className="w-full md:w-64 bg-gray-900 bg-opacity-50 p-4 shrink-0 flex flex-col">
+        <div>
+          <h1 className="text-2xl font-bold text-white mb-8 text-center">Creative AI Suite</h1>
+          <nav className="flex flex-row md:flex-col flex-wrap justify-center gap-2">
+            {FEATURES.map(({ key, name, icon }) => (
+              <button
+                key={key}
+                onClick={() => setActiveFeature(key)}
+                className={`flex items-center w-full px-4 py-3 rounded-lg transition-all duration-200 ${
+                  activeFeature === key
+                    ? 'bg-purple-600 text-white shadow-lg'
+                    : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                }`}
+              >
+                {icon}
+                <span className="ml-3 font-medium">{name}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="mt-auto pt-4">
+           <button
+              onClick={() => setApiKey(null)}
+              className="flex items-center justify-center w-full px-4 py-3 rounded-lg transition-all duration-200 text-gray-400 hover:bg-red-800 hover:text-white"
             >
-              {icon}
-              <span className="ml-3 font-medium">{name}</span>
+              <LogOutIcon />
+              <span className="ml-3 font-medium">Reset API Key</span>
             </button>
-          ))}
-        </nav>
+        </div>
       </aside>
 
       {/* Main Content */}

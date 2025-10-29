@@ -1,16 +1,18 @@
-
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { GoogleGenAI, LiveSession, LiveServerMessage, Modality, Blob as GenAIBlob } from '@google/genai';
 import { encode, decode, decodeAudioData } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 type Status = 'IDLE' | 'LISTENING' | 'CONNECTING' | 'ERROR';
 
 const LiveChat: React.FC = () => {
     const [status, setStatus] = useState<Status>('IDLE');
+    const [error, setError] = useState('');
     const [transcripts, setTranscripts] = useState<{user: string, model: string}[]>([]);
     const [currentInput, setCurrentInput] = useState('');
     const [currentOutput, setCurrentOutput] = useState('');
+    const { apiKey } = useApiKey();
     
     const sessionPromiseRef = useRef<Promise<LiveSession> | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -22,7 +24,7 @@ const LiveChat: React.FC = () => {
 
     const stopConversation = useCallback(() => {
         if (sessionPromiseRef.current) {
-            sessionPromiseRef.current.then(session => session.close());
+            sessionPromiseRef.current.then(session => session.close()).catch(console.error);
             sessionPromiseRef.current = null;
         }
         
@@ -37,11 +39,17 @@ const LiveChat: React.FC = () => {
         }
 
         if(inputAudioContextRef.current && inputAudioContextRef.current.state !== 'closed') {
-           inputAudioContextRef.current.close();
+           inputAudioContextRef.current.close().catch(console.error);
            inputAudioContextRef.current = null;
         }
 
-        audioSourcesRef.current.forEach(source => source.stop());
+        audioSourcesRef.current.forEach(source => {
+            try {
+                source.stop();
+            } catch (e) {
+                // Ignore errors if source already stopped
+            }
+        });
         audioSourcesRef.current.clear();
         nextStartTimeRef.current = 0;
 
@@ -49,7 +57,14 @@ const LiveChat: React.FC = () => {
     }, []);
     
     const startConversation = async () => {
+        if (!apiKey) {
+            setError('API Key is not set. Please reset and enter your API key.');
+            setStatus('ERROR');
+            return;
+        }
+
         setStatus('CONNECTING');
+        setError('');
         
         if (!outputAudioContextRef.current || outputAudioContextRef.current.state === 'closed') {
             outputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
@@ -57,6 +72,7 @@ const LiveChat: React.FC = () => {
         if (!inputAudioContextRef.current || inputAudioContextRef.current.state === 'closed') {
             inputAudioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 16000 });
         }
+        outputAudioContextRef.current.resume();
 
         const outputAudioContext = outputAudioContextRef.current;
         const inputAudioContext = inputAudioContextRef.current;
@@ -64,7 +80,7 @@ const LiveChat: React.FC = () => {
         let localCurrentOutput = '';
 
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+            const ai = new GoogleGenAI({ apiKey });
             streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
 
             sessionPromiseRef.current = ai.live.connect({
@@ -119,6 +135,7 @@ const LiveChat: React.FC = () => {
                     },
                     onerror: (e: ErrorEvent) => {
                         console.error('Live session error:', e);
+                        setError('A connection error occurred. Please check your API key and try again.');
                         setStatus('ERROR');
                         stopConversation();
                     },
@@ -136,6 +153,7 @@ const LiveChat: React.FC = () => {
 
         } catch (err) {
             console.error("Failed to start conversation:", err);
+            setError('Could not start conversation. Please check microphone permissions.');
             setStatus('ERROR');
             stopConversation();
         }
@@ -171,6 +189,7 @@ const LiveChat: React.FC = () => {
                         {status === 'LISTENING' ? 'Stop Conversation' : 'Start Conversation'}
                     </button>
                     <p className="text-sm text-gray-400">Status: {status}</p>
+                    {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
                 </div>
             </div>
         </FeatureCard>

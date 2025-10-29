@@ -1,9 +1,9 @@
-
 import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 const ImageAnalyzer: React.FC = () => {
   const [prompt, setPrompt] = useState('Describe this image in detail.');
@@ -12,6 +12,7 @@ const ImageAnalyzer: React.FC = () => {
   const [analysis, setAnalysis] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { apiKey } = useApiKey();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,13 +28,17 @@ const ImageAnalyzer: React.FC = () => {
         setError("Please upload an image and provide a prompt.");
         return;
     }
+    if (!apiKey) {
+      setError('API Key is not set. Please reset and enter your API key.');
+      return;
+    }
     setLoading(true);
     setError('');
     setAnalysis('');
 
     try {
       const base64Data = await fileToBase64(image);
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey });
 
       const response = await ai.models.generateContent({
           model: 'gemini-2.5-flash',
@@ -49,7 +54,7 @@ const ImageAnalyzer: React.FC = () => {
 
     } catch (err) {
       console.error('Error analyzing image:', err);
-      setError('Failed to analyze image. Please try again.');
+      setError('Failed to analyze image. Please check your API key and try again.');
     } finally {
       setLoading(false);
     }
@@ -81,8 +86,10 @@ const ImageAnalyzer: React.FC = () => {
             <div className="md:w-1/2 flex flex-col">
                 <div className="flex-1 bg-gray-900 rounded-lg p-4 overflow-y-auto">
                     <h3 className="text-lg font-semibold mb-2">Analysis</h3>
+                    {loading && <Spinner />}
                     {error && <p className="text-red-400">{error}</p>}
-                    {analysis ? <p className="text-gray-200 whitespace-pre-wrap">{analysis}</p> : <p className="text-gray-400">Analysis results will appear here.</p>}
+                    {analysis && !loading && <p className="text-gray-200 whitespace-pre-wrap">{analysis}</p>}
+                    {!analysis && !loading && !error && <p className="text-gray-400">Analysis results will appear here.</p>}
                 </div>
             </div>
         </div>

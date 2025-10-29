@@ -1,9 +1,9 @@
-
 import React, { useState } from 'react';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 const ImageEditor: React.FC = () => {
   const [prompt, setPrompt] = useState('');
@@ -12,6 +12,7 @@ const ImageEditor: React.FC = () => {
   const [editedImageUrl, setEditedImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { apiKey } = useApiKey();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -27,13 +28,17 @@ const ImageEditor: React.FC = () => {
         setError("Please upload an image and provide an editing prompt.");
         return;
     }
+     if (!apiKey) {
+      setError('API Key is not set. Please reset and enter your API key.');
+      return;
+    }
     setLoading(true);
     setError('');
     setEditedImageUrl('');
 
     try {
       const base64Data = await fileToBase64(originalImage);
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+      const ai = new GoogleGenAI({ apiKey });
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-image',
         contents: {
@@ -56,7 +61,7 @@ const ImageEditor: React.FC = () => {
 
     } catch (err) {
       console.error('Error editing image:', err);
-      setError('Failed to edit image. Please try again.');
+      setError('Failed to edit image. Please check your API key and try again.');
     } finally {
       setLoading(false);
     }
@@ -91,7 +96,9 @@ const ImageEditor: React.FC = () => {
         </div>
         <div className="bg-gray-900 rounded-lg p-4 flex flex-col items-center justify-center">
           <h3 className="text-lg font-semibold mb-2">Edited</h3>
-          {editedImageUrl ? <img src={editedImageUrl} alt="Edited" className="max-w-full max-h-full object-contain rounded-md" /> : <p className="text-gray-400">Your edited image will appear here.</p>}
+          {loading && <Spinner />}
+          {editedImageUrl && !loading && <img src={editedImageUrl} alt="Edited" className="max-w-full max-h-full object-contain rounded-md" />}
+          {!editedImageUrl && !loading && <p className="text-gray-400">Your edited image will appear here.</p>}
         </div>
       </div>
     </FeatureCard>

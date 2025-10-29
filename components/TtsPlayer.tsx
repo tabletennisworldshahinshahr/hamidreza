@@ -1,28 +1,33 @@
-
 import React, { useState, useRef } from 'react';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { decode, decodeAudioData } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
+import { useApiKey } from '../context/ApiKeyContext.tsx';
 
 const TtsPlayer: React.FC = () => {
     const [text, setText] = useState('Hello, welcome to the Creative AI Suite!');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const audioContextRef = useRef<AudioContext | null>(null);
+    const { apiKey } = useApiKey();
 
     const handleGenerateSpeech = async () => {
         if (!text.trim()) return;
+        if (!apiKey) {
+            setError('API Key is not set. Please reset and enter your API key.');
+            return;
+        }
         setLoading(true);
         setError('');
 
-        if (!audioContextRef.current) {
+        if (!audioContextRef.current || audioContextRef.current.state === 'closed') {
             audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)({ sampleRate: 24000 });
         }
         const audioContext = audioContextRef.current;
         
         try {
-            const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+            const ai = new GoogleGenAI({ apiKey });
             const response = await ai.models.generateContent({
                 model: "gemini-2.5-flash-preview-tts",
                 contents: [{ parts: [{ text: `Say with a friendly tone: ${text}` }] }],
@@ -38,6 +43,7 @@ const TtsPlayer: React.FC = () => {
 
             const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
             if (base64Audio) {
+                await audioContext.resume(); // Ensure context is running
                 const audioBuffer = await decodeAudioData(
                     decode(base64Audio),
                     audioContext,
@@ -53,7 +59,7 @@ const TtsPlayer: React.FC = () => {
             }
         } catch (err) {
             console.error("Error generating speech:", err);
-            setError("Failed to generate speech. Please try again.");
+            setError("Failed to generate speech. Please check your API key and try again.");
         } finally {
             setLoading(false);
         }
