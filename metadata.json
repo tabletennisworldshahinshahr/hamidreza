@@ -1,0 +1,8 @@
+{
+  "name": "Copy of Creative AI Suite",
+  "description": "An advanced AI application with a comprehensive suite of tools for content creation and analysis, including image/video generation, live conversation, mapping, and more, powered by Google Gemini.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ]
+}
