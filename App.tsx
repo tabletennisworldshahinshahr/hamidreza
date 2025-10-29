@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { FEATURES, Feature } from './constants.tsx';
 import Chat from './components/Chat.tsx';
 import ImageGenerator from './components/ImageGenerator.tsx';
@@ -15,14 +15,6 @@ import TtsPlayer from './components/TtsPlayer.tsx';
 
 const App: React.FC = () => {
   const [activeFeature, setActiveFeature] = useState<Feature>(Feature.Chat);
-  const [showWelcome, setShowWelcome] = useState<boolean>(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowWelcome(false);
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, []);
 
   const renderFeature = useCallback(() => {
     switch (activeFeature) {
@@ -55,12 +47,6 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900 flex flex-col md:flex-row">
-      {showWelcome && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
-          <h1 className="text-4xl font-bold text-white animate-pulse">ممنون از حمیدرضا</h1>
-        </div>
-      )}
-
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-gray-900 bg-opacity-50 p-4 shrink-0">
         <h1 className="text-2xl font-bold text-white mb-8 text-center">Creative AI Suite</h1>
