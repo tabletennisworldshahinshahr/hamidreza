@@ -3,7 +3,7 @@ import { GoogleGenAI } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 const ImageAnalyzer: React.FC = () => {
   const [prompt, setPrompt] = useState('Describe this image in detail.');
@@ -12,7 +12,6 @@ const ImageAnalyzer: React.FC = () => {
   const [analysis, setAnalysis] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { apiKey } = useApiKey();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -28,17 +27,14 @@ const ImageAnalyzer: React.FC = () => {
         setError("Please upload an image and provide a prompt.");
         return;
     }
-    if (!apiKey) {
-      setError('API Key is not set. Please reset and enter your API key.');
-      return;
-    }
+    
     setLoading(true);
     setError('');
     setAnalysis('');
 
     try {
       const base64Data = await fileToBase64(image);
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
       const response = await ai.models.generateContent({
           model: 'gemini-2.5-flash',

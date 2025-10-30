@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { GoogleGenAI, LiveSession, LiveServerMessage, Modality, Blob as GenAIBlob } from '@google/genai';
 import { encode, decode, decodeAudioData } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 type Status = 'IDLE' | 'LISTENING' | 'CONNECTING' | 'ERROR';
 
@@ -12,7 +12,6 @@ const LiveChat: React.FC = () => {
     const [transcripts, setTranscripts] = useState<{user: string, model: string}[]>([]);
     const [currentInput, setCurrentInput] = useState('');
     const [currentOutput, setCurrentOutput] = useState('');
-    const { apiKey } = useApiKey();
     
     const sessionPromiseRef = useRef<Promise<LiveSession> | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -42,6 +41,11 @@ const LiveChat: React.FC = () => {
            inputAudioContextRef.current.close().catch(console.error);
            inputAudioContextRef.current = null;
         }
+        
+        if(outputAudioContextRef.current && outputAudioContextRef.current.state !== 'closed') {
+           outputAudioContextRef.current.close().catch(console.error);
+           outputAudioContextRef.current = null;
+        }
 
         audioSourcesRef.current.forEach(source => {
             try {
@@ -57,12 +61,6 @@ const LiveChat: React.FC = () => {
     }, []);
     
     const startConversation = async () => {
-        if (!apiKey) {
-            setError('API Key is not set. Please reset and enter your API key.');
-            setStatus('ERROR');
-            return;
-        }
-
         setStatus('CONNECTING');
         setError('');
         
@@ -80,7 +78,7 @@ const LiveChat: React.FC = () => {
         let localCurrentOutput = '';
 
         try {
-            const ai = new GoogleGenAI({ apiKey });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             streamRef.current = await navigator.mediaDevices.getUserMedia({ audio: true });
 
             sessionPromiseRef.current = ai.live.connect({

@@ -3,7 +3,7 @@ import { GoogleGenAI } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 const AudioTranscriber: React.FC = () => {
     const [isRecording, setIsRecording] = useState(false);
@@ -12,7 +12,6 @@ const AudioTranscriber: React.FC = () => {
     const [error, setError] = useState('');
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
-    const { apiKey } = useApiKey();
 
     const handleStartRecording = async () => {
         try {
@@ -49,15 +48,10 @@ const AudioTranscriber: React.FC = () => {
             setLoading(false);
             return;
         }
-        if (!apiKey) {
-            setError('API Key is not set. Please reset and enter your API key.');
-            setLoading(false);
-            return;
-        }
-
+       
         try {
             const base64Data = await fileToBase64(new File([audioBlob], "audio.webm"));
-            const ai = new GoogleGenAI({ apiKey });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: 'gemini-2.5-flash',
                 contents: {

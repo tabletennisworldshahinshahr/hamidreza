@@ -3,7 +3,7 @@ import { GoogleGenAI } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 type AspectRatio = '16:9' | '9:16';
 type LoadingState = {
@@ -12,7 +12,6 @@ type LoadingState = {
 }
 
 const VideoGenerator: React.FC = () => {
-  const { apiKey } = useApiKey();
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState('');
@@ -35,16 +34,13 @@ const VideoGenerator: React.FC = () => {
         setError("Please provide a prompt and/or an image.");
         return;
     }
-    if (!apiKey) {
-        setError('API Key is not set. Please reset and enter your API key.');
-        return;
-    }
+    
     setLoading({active: true, message: 'Initializing video generation...'});
     setError('');
     setVideoUrl('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
       const imagePayload = image ? {
           imageBytes: await fileToBase64(image),
@@ -74,7 +70,7 @@ const VideoGenerator: React.FC = () => {
       
       const downloadLink = operation.response?.generatedVideos?.[0]?.video?.uri;
       if (downloadLink) {
-        const response = await fetch(`${downloadLink}&key=${apiKey}`);
+        const response = await fetch(`${downloadLink}&key=${GEMINI_API_KEY}`);
         const blob = await response.blob();
         setVideoUrl(URL.createObjectURL(blob));
       } else {

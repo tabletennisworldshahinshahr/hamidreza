@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 type Mode = 'fast' | 'complex';
 
@@ -12,21 +12,16 @@ const TextTools: React.FC = () => {
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { apiKey } = useApiKey();
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
-    if (!apiKey) {
-      setError('API Key is not set. Please reset and enter your API key.');
-      return;
-    }
-
+    
     setLoading(true);
     setError('');
     setResult('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const model = mode === 'fast' ? 'gemini-flash-lite-latest' : 'gemini-2.5-pro';
       const config = mode === 'complex' ? { thinkingConfig: { thinkingBudget: 32768 } } : {};
 

@@ -4,7 +4,7 @@ import { useGeolocation } from '../hooks/useGeolocation.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
 import { GroundingChunk } from '../types.ts';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 const MapsExplorer: React.FC = () => {
   const { location, error: geoError, loading: geoLoading } = useGeolocation();
@@ -13,7 +13,6 @@ const MapsExplorer: React.FC = () => {
   const [sources, setSources] = useState<GroundingChunk[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { apiKey } = useApiKey();
 
   const handleSearch = async () => {
     if (!query.trim()) {
@@ -24,17 +23,14 @@ const MapsExplorer: React.FC = () => {
         setError("Location is required for this feature. Please enable location services.");
         return;
     };
-    if (!apiKey) {
-      setError('API Key is not set. Please reset and enter your API key.');
-      return;
-    }
+    
     setLoading(true);
     setError('');
     setResult('');
     setSources([]);
 
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
         contents: query,

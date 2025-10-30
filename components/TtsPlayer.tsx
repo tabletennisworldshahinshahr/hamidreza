@@ -3,21 +3,17 @@ import { GoogleGenAI, Modality } from '@google/genai';
 import { decode, decodeAudioData } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 const TtsPlayer: React.FC = () => {
     const [text, setText] = useState('Hello, welcome to the Creative AI Suite!');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const audioContextRef = useRef<AudioContext | null>(null);
-    const { apiKey } = useApiKey();
 
     const handleGenerateSpeech = async () => {
         if (!text.trim()) return;
-        if (!apiKey) {
-            setError('API Key is not set. Please reset and enter your API key.');
-            return;
-        }
+        
         setLoading(true);
         setError('');
 
@@ -27,7 +23,7 @@ const TtsPlayer: React.FC = () => {
         const audioContext = audioContextRef.current;
         
         try {
-            const ai = new GoogleGenAI({ apiKey });
+            const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
             const response = await ai.models.generateContent({
                 model: "gemini-2.5-flash-preview-tts",
                 contents: [{ parts: [{ text: `Say with a friendly tone: ${text}` }] }],

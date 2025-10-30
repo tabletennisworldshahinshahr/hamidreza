@@ -3,7 +3,7 @@ import { GoogleGenAI, Modality } from '@google/genai';
 import { fileToBase64 } from '../utils/audioUtils.ts';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 const ImageEditor: React.FC = () => {
   const [prompt, setPrompt] = useState('');
@@ -12,7 +12,6 @@ const ImageEditor: React.FC = () => {
   const [editedImageUrl, setEditedImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { apiKey } = useApiKey();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -28,17 +27,14 @@ const ImageEditor: React.FC = () => {
         setError("Please upload an image and provide an editing prompt.");
         return;
     }
-     if (!apiKey) {
-      setError('API Key is not set. Please reset and enter your API key.');
-      return;
-    }
+    
     setLoading(true);
     setError('');
     setEditedImageUrl('');
 
     try {
       const base64Data = await fileToBase64(originalImage);
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const response = await ai.models.generateContent({
         model: 'gemini-2.5-flash-image',
         contents: {

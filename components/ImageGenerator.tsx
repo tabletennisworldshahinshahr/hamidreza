@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { GoogleGenAI } from '@google/genai';
 import FeatureCard from './FeatureCard.tsx';
 import Spinner from './Spinner.tsx';
-import { useApiKey } from '../context/ApiKeyContext.tsx';
+import { GEMINI_API_KEY } from '../config.ts';
 
 type AspectRatio = "1:1" | "16:9" | "9:16" | "4:3" | "3:4";
 
@@ -12,22 +12,18 @@ const ImageGenerator: React.FC = () => {
   const [imageUrl, setImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { apiKey } = useApiKey();
 
   const aspectRatios: AspectRatio[] = ["1:1", "16:9", "9:16", "4:3", "3:4"];
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
-    if (!apiKey) {
-      setError('API Key is not set. Please reset and enter your API key.');
-      return;
-    }
+    
     setLoading(true);
     setError('');
     setImageUrl('');
 
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
       const response = await ai.models.generateImages({
         model: 'imagen-4.0-generate-001',
         prompt,
